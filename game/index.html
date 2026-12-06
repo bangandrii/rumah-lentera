@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumah Lentera</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a0f0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: #f5f5dc;
+            font-family: sans-serif;
+        }
+        canvas {
+            background-color: #000;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="game" width="1280" height="800">
+        <p>Your browser does not support the canvas element. Please upgrade to a modern browser to play Rumah Lentera.</p>
+    </canvas>
+    <script type="module" src="src/config.js"></script>
+    <script type="module" src="src/random.js"></script>
+    <script type="module" src="src/input.js"></script>
+    <script type="module" src="src/scene.js"></script>
+    <script type="module" src="src/inventory.js"></script>
+    <script type="module" src="src/world.js"></script>
+    <script type="module" src="src/render.js"></script>
+    <script type="module" src="src/shots.js"></script>
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>

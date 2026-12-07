@@ -1,4 +1,4 @@
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps, DossierError, DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, GAME_PATH_MAX_BYTES } from './vendor/makefun-game.ts';
@@ -128,11 +128,63 @@ function validateOutputTree(outDir: string): string[] {
     return refusals;
 }
 
+function makeWritable(targetPath: string) {
+    try {
+        const st = lstatSync(targetPath);
+        if (st.isDirectory()) {
+            chmodSync(targetPath, 0o755);
+            for (const item of readdirSync(targetPath)) {
+                makeWritable(join(targetPath, item));
+            }
+        } else {
+            chmodSync(targetPath, 0o644);
+        }
+    } catch {
+        // ignore
+    }
+}
+
+function setPermissions(targetPath: string) {
+    try {
+        const st = lstatSync(targetPath);
+        if (st.isDirectory()) {
+            try {
+                chmodSync(targetPath, 0o755);
+            } catch {
+                // ignore
+            }
+            for (const item of readdirSync(targetPath)) {
+                setPermissions(join(targetPath, item));
+            }
+        } else if (st.isFile()) {
+            try {
+                chmodSync(targetPath, 0o644);
+            } catch {
+                // ignore
+            }
+        }
+    } catch {
+        // ignore
+    }
+}
+
 console.log(`[Rumah Lentera] Building dossier into ${outputDir}...`);
 
 try {
     if (existsSync(outputDir)) {
-        rmSync(outputDir, { recursive: true, force: true });
+        for (const entry of readdirSync(outputDir)) {
+            const entryPath = join(outputDir, entry);
+            try {
+                rmSync(entryPath, { recursive: true, force: true });
+            } catch {
+                try {
+                    makeWritable(entryPath);
+                    rmSync(entryPath, { recursive: true, force: true });
+                } catch {
+                    // ignore if it still cannot be removed
+                }
+            }
+        }
     }
     mkdirSync(outputDir, { recursive: true });
 
@@ -169,6 +221,14 @@ try {
             console.error(`DossierRefusal: ${refusal}`);
         }
         process.exit(1);
+    }
+
+    try {
+        for (const entry of readdirSync(outputDir)) {
+            setPermissions(join(outputDir, entry));
+        }
+    } catch {
+        // ignore
     }
 
     console.log(`[Rumah Lentera] Successfully built dossier.json (${dossierBytes.length} bytes).`);
